@@ -4,7 +4,6 @@ import { Differentiators } from '@/components/sections/Differentiators';
 import { FaqSection } from '@/components/sections/FaqSection';
 import { FeatureTrio } from '@/components/sections/FeatureTrio';
 import { Hero } from '@/components/sections/Hero';
-import { PillarBento } from '@/components/sections/PillarBento';
 import { ProcessSteps } from '@/components/sections/ProcessSteps';
 import { ProjectDeliveryProcessSection } from '@/components/sections/ProjectDeliveryProcessSection';
 import { ShowcaseSection } from '@/components/sections/ShowcaseSection';
@@ -12,6 +11,7 @@ import { SplitFeature } from '@/components/sections/SplitFeature';
 import { StatementBlock } from '@/components/sections/StatementBlock';
 import { TechnologiesPlatformsSection } from '@/components/sections/TechnologiesPlatformsSection';
 import { UseCaseShowcase } from '@/components/sections/UseCaseShowcase';
+import { ServiceRing } from '@/components/sections/service-ring/ServiceRing';
 import { BuildVisual } from '@/components/sections/visuals/BuildVisual';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { HeroVisual } from '@/components/three/HeroVisual';
@@ -37,7 +37,7 @@ export default function HomePage() {
     <>
       <Hero {...home.hero} visual={<HeroVisual />} />
       <StatementBlock {...home.philosophy} />
-      <PillarBento {...home.pillars} />
+      <ServiceRing {...home.pillars} />
       <TechnologiesPlatformsSection />
       <SplitFeature
         id="build"
