@@ -11,6 +11,8 @@ export const pillars: Pillar[] = [
     title: 'Premium websites and full-stack web applications.',
     description:
       'Websites, web apps, mobile apps and custom software, planned, designed and engineered end to end.',
+    ringTag: 'PILLAR 01 // CORE ARCHITECTURE',
+    ringSummary: 'Premium websites and full-stack web applications.',
   },
   {
     id: 'automate',
@@ -20,6 +22,8 @@ export const pillars: Pillar[] = [
     title: 'AI-powered solutions and intelligent workflows.',
     description:
       'Chatbots, assistants, AI integrations and workflow automation that take repetitive work off your team.',
+    ringTag: 'PILLAR 02 // INTELLIGENCE & PIPELINES',
+    ringSummary: 'AI chatbots, assistants, integrations and workflow automation.',
   },
   {
     id: 'grow',
@@ -29,6 +33,8 @@ export const pillars: Pillar[] = [
     title: 'SEO, GEO, AEO and ongoing optimisation.',
     description:
       'Digital marketing, branding and video that help the right customers find you and choose you.',
+    ringTag: 'PILLAR 03 // TRACTION & REVENUE',
+    ringSummary: 'SEO, AEO, GEO, branding, video and performance campaigns.',
   },
 ];
 
@@ -39,6 +45,9 @@ export const services: Service[] = [
     name: 'Website Development',
     pillar: 'build',
     oneLine: 'Premium business, corporate and e-commerce websites.',
+    ringDescription:
+      'Premium business, corporate and e-commerce websites that load fast and bring enquiries.',
+    ringChips: ['Custom design', 'Mobile-first', 'SEO-ready'],
     offerings: [
       'Premium business websites',
       'Corporate websites',
@@ -52,6 +61,8 @@ export const services: Service[] = [
     name: 'Full-Stack Web Applications',
     pillar: 'build',
     oneLine: 'SaaS platforms, CRMs, admin dashboards and portals.',
+    ringDescription: 'SaaS platforms, CRMs, dashboards and portals built around how you work.',
+    ringChips: ['SaaS & CRM', 'Scalable Data', 'API Core'],
     offerings: ['SaaS platforms', 'CRM systems', 'Admin dashboards', 'Portals', 'Custom apps'],
     icon: 'layout-dashboard',
   },
@@ -60,6 +71,9 @@ export const services: Service[] = [
     name: 'Mobile App Development',
     pillar: 'build',
     oneLine: 'Android, iOS and cross-platform apps.',
+    ringDescription:
+      'Android, iOS and cross-platform mobile experiences your customers keep using.',
+    ringChips: ['iOS & Android', 'Cross-Platform', 'Offline Sync'],
     offerings: ['Android', 'iOS', 'Cross-platform'],
     icon: 'smartphone',
   },
@@ -68,6 +82,9 @@ export const services: Service[] = [
     name: 'Custom Software Development',
     pillar: 'build',
     oneLine: 'Business systems, integrations and tailored software.',
+    ringDescription:
+      'Tailored business systems, internal tool suites, and high-load backend integrations.',
+    ringChips: ['Internal Ops', 'Integrations', 'Database'],
     offerings: ['Business management systems', 'Integrations', 'Tailored software'],
     icon: 'boxes',
   },
@@ -76,6 +93,9 @@ export const services: Service[] = [
     name: 'AI and Automation',
     pillar: 'automate',
     oneLine: 'Chatbots, assistants, AI integrations and workflows.',
+    ringDescription:
+      'Workflow integrations, custom AI assistants, and back-office automation that save manual effort.',
+    ringChips: ['AI Assistants', 'Workflow Sync', 'Automation'],
     offerings: ['AI chatbots', 'Intelligent assistants', 'AI integrations', 'Workflow automation'],
     icon: 'bot',
   },
@@ -84,6 +104,9 @@ export const services: Service[] = [
     name: 'Digital Marketing',
     pillar: 'grow',
     oneLine: 'SEO, GEO, AEO, social and paid campaigns.',
+    ringDescription:
+      'Paid acquisition channels, technical SEO, AEO, GEO, and conversion-focused growth programs.',
+    ringChips: ['Paid Social', 'Search Ads', 'SEO & GEO'],
     offerings: [
       'SEO, GEO and AEO',
       'Social media marketing',
@@ -99,6 +122,9 @@ export const services: Service[] = [
     name: 'Branding and Creative Design',
     pillar: 'grow',
     oneLine: 'Logos, brand identity and visual communication.',
+    ringDescription:
+      'Visual identities, cohesive design systems, and brand collateral built for clarity.',
+    ringChips: ['Identity', 'Typography', 'Design System'],
     offerings: ['Logo design', 'Brand identity', 'Graphics', 'Visual communication'],
     icon: 'palette',
   },
@@ -107,6 +133,9 @@ export const services: Service[] = [
     name: 'Video and UGC Ads',
     pillar: 'grow',
     oneLine: 'Promotional videos and creator-style ad campaigns.',
+    ringDescription:
+      'Promo reels and creator-style ads built for Reels, Shorts and paid performance feeds.',
+    ringChips: ['Paid UGC', 'Reels / Shorts', 'Script-to-Cut'],
     offerings: ['Promotional videos', 'AI-generated ads', 'Creator-style ad campaigns'],
     icon: 'clapperboard',
   },

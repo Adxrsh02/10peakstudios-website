@@ -25,6 +25,9 @@ export type AnalyticsEvent =
   | 'ascent_camp_view'
   | 'ascent_complete'
   | 'process_faq_open'
+  | 'home_service_ring_rotate'
+  | 'home_service_click'
+  | 'home_pillar_jump'
   | 'form_start'
   | 'form_step'
   | 'form_error'
@@ -76,6 +79,7 @@ const ALLOWED_PARAMS = new Set([
   'view_mode',
   'plan_id',
   'camp_number',
+  'link_kind',
 ]);
 
 type Params = Record<string, string | number | undefined>;

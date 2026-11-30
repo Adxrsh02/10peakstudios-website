@@ -1,0 +1,140 @@
+/* Scoped styles for Home "What We Do" Service Ring inset dark stage.
+   Isolated under [data-service-ring] so global tokens, Hero, and other sections are unchanged. */
+
+[data-service-ring] {
+  --ring-canvas-top: #07060d;
+  --ring-canvas-mid: #0e0b1a;
+  --ring-border: rgb(255 255 255 / 0.14);
+  --ring-border-active: rgb(195 139 255 / 0.58);
+  --ring-text: var(--color-summit-white); /* #fcfcfc */
+  --ring-text-muted: #c8c2dc; /* >= 4.5:1 WCAG AA on #07060d & #0e0b1a */
+  --ring-meta: var(--color-inverse-muted); /* #a9a7bb */
+  --ring-link: var(--color-inverse-link); /* #c38bff */
+  --ring-cyan: #4cd7f6;
+  --ring-magenta: #e879f9;
+  --ring-surface-side: rgb(20 17 30 / 0.84);
+  --ring-surface-front: rgb(24 20 38 / 0.78);
+  --ring-blur: blur(12px) saturate(125%);
+}
+
+@media (min-width: 768px) {
+  [data-service-ring] {
+    --ring-blur: blur(20px) saturate(135%);
+  }
+}
+
+[data-service-ring] .ring-stage-shell {
+  background: linear-gradient(
+    180deg,
+    var(--ring-canvas-top) 0%,
+    var(--ring-canvas-mid) 52%,
+    var(--ring-canvas-top) 100%
+  );
+  border: 1px solid rgb(255 255 255 / 0.12);
+  box-shadow: 0 24px 80px -20px rgb(91 16 224 / 0.36);
+}
+
+[data-service-ring] .ring-dot-matrix {
+  background-image: radial-gradient(rgb(255 255 255 / 0.8) 1px, transparent 1px);
+  background-size: 24px 24px;
+  opacity: 0.04;
+}
+
+/* Aurora ambient glow layers blending hue cleanly by active pillar */
+[data-service-ring] .ring-aurora-orb {
+  transition:
+    opacity 550ms var(--ease-standard),
+    transform 650ms var(--ease-peak-rise);
+  will-change: opacity, transform;
+}
+
+[data-service-ring] .ring-stage-shell[data-paused='true'] .ring-aurora-orb,
+[data-service-ring] .ring-stage-shell[data-paused='true'] .ring-pulse-dot {
+  animation-play-state: paused !important;
+}
+
+[data-service-ring] .ring-viewport {
+  perspective: 1400px;
+}
+
+[data-service-ring] .ring-track {
+  transform-style: preserve-3d;
+}
+
+/* Only front card & stage header pill use backdrop-filter to minimize GPU composite layers */
+[data-service-ring] .ring-pill-glass {
+  background-color: rgb(255 255 255 / 0.07);
+  border: 1px solid var(--ring-border);
+  backdrop-filter: var(--ring-blur);
+  -webkit-backdrop-filter: var(--ring-blur);
+}
+
+[data-service-ring] .ring-card {
+  background-color: var(--ring-surface-side);
+  border: 1px solid var(--ring-border);
+  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.14);
+  transition:
+    transform 520ms var(--ease-peak-rise),
+    opacity 480ms var(--ease-standard),
+    border-color 300ms var(--ease-standard),
+    box-shadow 350ms var(--ease-standard);
+  will-change: transform, opacity;
+}
+
+[data-service-ring] .ring-card[data-active='true'] {
+  background-color: var(--ring-surface-front);
+  border-color: var(--ring-border-active);
+  backdrop-filter: var(--ring-blur);
+  -webkit-backdrop-filter: var(--ring-blur);
+  box-shadow:
+    0 18px 46px -12px rgb(91 16 224 / 0.45),
+    inset 0 1px 0 0 rgb(255 255 255 / 0.3);
+}
+
+[data-service-ring] .ring-card[data-launching='true'] {
+  transform: translate3d(0, 0, 48px) scale(1.04) !important;
+}
+
+/* Fine-pointer cursor sheen strictly on the active front card */
+[data-service-ring] .ring-card-sheen {
+  background: radial-gradient(
+    circle 260px at var(--sheen-x, 50%) var(--sheen-y, 20%),
+    rgb(255 255 255 / 0.14),
+    transparent 65%
+  );
+}
+
+/* Mobile / tablet CSS scroll-snap coverflow track (zero pinning) */
+[data-service-ring] .ring-coverflow {
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+[data-service-ring] .ring-coverflow::-webkit-scrollbar {
+  display: none;
+}
+
+[data-service-ring] .ring-coverflow-item {
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+[data-service-ring] .ring-stage-shell :focus-visible {
+  outline: 2px solid var(--ring-link);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-service-ring] .ring-card,
+  [data-service-ring] .ring-aurora-orb {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+html[data-motion-tier='0'] [data-service-ring] .ring-card,
+html[data-motion-tier='0'] [data-service-ring] .ring-aurora-orb {
+  transition: none !important;
+  animation: none !important;
+}

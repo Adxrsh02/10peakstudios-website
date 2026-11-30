@@ -33,6 +33,10 @@ export type Service = {
   pillar: PillarId;
   /** One line for menus and cards. */
   oneLine: string;
+  /** Concise description for the Home Service Ring cards. */
+  ringDescription?: string;
+  /** Three compact capability tags for the Home Service Ring cards. */
+  ringChips?: readonly [string, string, string];
   /** Verbatim scope from Company_info.md (PRD 5.2). */
   offerings: string[];
   icon: IconKey;
@@ -45,6 +49,8 @@ export type Pillar = {
   definition: string;
   title: string;
   description: string;
+  ringTag?: string;
+  ringSummary?: string;
 };
 
 export type RouteEntry = {

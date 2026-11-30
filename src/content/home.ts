@@ -48,7 +48,9 @@ export const home = {
     eyebrow: 'What we do',
     titleLead: 'One studio to',
     titleAccent: 'build, automate and grow.',
-    lead: 'Two primary capabilities, Build and Automate, supported by the marketing and creative work that helps you grow.',
+    lead: 'Eight services, three pillars. We build the product, automate the busywork, and help the right customers find you.',
+    stageFooterPrompt: 'Ready to begin?',
+    stageFooterCta: { label: 'Talk to our team', href: contactPath },
   },
 
   build: {
