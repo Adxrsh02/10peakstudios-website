@@ -5,7 +5,7 @@ import { useMotionEffect } from '@/components/motion/MotionProvider';
 import { track } from '@/lib/analytics';
 import { cn } from '@/lib/cn';
 import { MobileCoverflowTabs, useMobileCoverflow } from './MobileCoverflow';
-import { RingControls } from './RingControls';
+import { RingFooterCta, RingNavControls } from './RingControls';
 import { RingProgress } from './RingProgress';
 import { ServiceRingCard } from './ServiceRingCard';
 import type { RingPillarMeta, RingServiceItem } from './ring-types';
@@ -32,44 +32,60 @@ function getDesktopSnapshot() {
   return window.matchMedia('(min-width: 1024px)').matches;
 }
 
-function getCardTransform(offset: number) {
-  switch (offset) {
-    case 0:
-      return {
-        transform: 'translate3d(0px, 0px, 0px) rotateY(0deg) scale(1)',
-        opacity: 1,
-        zIndex: 30,
-      };
-    case 1:
-    case -1:
-      return {
-        transform: `translate3d(${offset * 265}px, 0px, -85px) rotateY(${offset * -25}deg) scale(0.92)`,
-        opacity: 0.85,
-        zIndex: 20,
-      };
-    case 2:
-    case -2:
-      return {
-        transform: `translate3d(${offset > 0 ? 455 : -455}px, 0px, -195px) rotateY(${offset > 0 ? -46 : 46}deg) scale(0.8)`,
-        opacity: 0.48,
-        zIndex: 10,
-      };
-    case 3:
-    case -3: {
-      const dir = offset > 0 ? 1 : -1;
-      return {
-        transform: `translate3d(${dir * 555}px, 0px, -330px) rotateY(${dir * -62}deg) scale(0.65)`,
-        opacity: 0.18,
-        zIndex: 5,
-      };
-    }
-    default:
-      return {
-        transform: 'translate3d(0px, 0px, -420px) rotateY(180deg) scale(0.5)',
-        opacity: 0,
-        zIndex: 1,
-      };
+const DESKTOP_CARD_WIDTH = 340;
+const RING_RADIUS = Math.round((DESKTOP_CARD_WIDTH / 2 / Math.tan(Math.PI / 8)) * 1.2); // ~493px
+
+function getCardTransform(offset: number): React.CSSProperties {
+  const abs = Math.abs(offset);
+  const dir = offset > 0 ? 1 : -1;
+
+  if (abs === 0) {
+    return {
+      transform: `translate3d(0px, -6px, ${-RING_RADIUS}px) rotateY(0deg) translateZ(${RING_RADIUS}px) scale(1.06)`,
+      opacity: 1,
+      filter: 'none',
+      zIndex: 40,
+      pointerEvents: 'auto',
+    };
   }
+
+  if (abs === 1) {
+    return {
+      transform: `translate3d(0px, 0px, ${-RING_RADIUS}px) rotateY(${dir * 45}deg) translateZ(${RING_RADIUS}px) scale(0.9)`,
+      opacity: 0.5,
+      filter: 'blur(2px)',
+      zIndex: 25,
+      pointerEvents: 'none',
+    };
+  }
+
+  if (abs === 2) {
+    return {
+      transform: `translate3d(${dir * 65}px, 0px, ${-RING_RADIUS}px) rotateY(${dir * 62}deg) translateZ(${RING_RADIUS}px) scale(0.8)`,
+      opacity: 0.2,
+      filter: 'blur(3px)',
+      zIndex: 15,
+      pointerEvents: 'none',
+    };
+  }
+
+  if (abs === 3) {
+    return {
+      transform: `translate3d(0px, 0px, ${-RING_RADIUS}px) rotateY(${dir * 86}deg) translateZ(${RING_RADIUS}px) scale(0.72)`,
+      opacity: 0.06,
+      filter: 'blur(3px)',
+      zIndex: 5,
+      pointerEvents: 'none',
+    };
+  }
+
+  return {
+    transform: `translate3d(0px, 0px, ${-RING_RADIUS}px) rotateY(180deg) translateZ(${RING_RADIUS}px) scale(0.65)`,
+    opacity: 0,
+    filter: 'blur(3px)',
+    zIndex: 1,
+    pointerEvents: 'none',
+  };
 }
 
 function wrapOffset(index: number, activeIndex: number, total: number): number {
@@ -162,7 +178,7 @@ export function RingStage({
         let lastBucket = 0;
         const st = ScrollTrigger.create({
           trigger: root,
-          start: 'top top',
+          start: 'top 76px',
           end: () => `+=${Math.round(window.innerHeight * 1.45)}`,
           pin: true,
           scrub: true,
@@ -253,10 +269,9 @@ export function RingStage({
                       index={idx}
                       total={total}
                       isActive
-                      isClickableSide={false}
                       reducedMotion
                       onSelectCard={(i) => stepTo(i, 'nav')}
-                      className="min-h-[380px]"
+                      className="min-h-[420px]"
                     />
                   ))}
                 </div>
@@ -356,17 +371,15 @@ export function RingStage({
         onPointerCancel={() => {
           dragStartRef.current = null;
         }}
-        className="ring-viewport relative my-3 w-full outline-none lg:my-5 lg:flex lg:min-h-[460px] lg:items-center lg:justify-center lg:overflow-hidden"
+        className="ring-viewport relative my-3 w-full outline-none lg:my-4 lg:flex lg:min-h-[480px] lg:items-center lg:justify-center lg:overflow-x-clip lg:overflow-y-visible"
       >
         <div
           ref={trackRef}
-          className="ring-coverflow ring-track relative flex w-full items-stretch gap-3.5 overflow-x-auto px-[7.5vw] py-2 lg:h-[450px] lg:items-center lg:justify-center lg:overflow-visible lg:px-0 lg:py-0"
+          className="ring-coverflow ring-track relative flex w-full items-stretch gap-4 overflow-x-auto px-[7.5vw] py-3 lg:h-[460px] lg:items-center lg:justify-center lg:overflow-visible lg:px-0 lg:py-0"
         >
           {items.map((item, idx) => {
             const offset = wrapOffset(idx, activeIndex, total);
-            const conf = getCardTransform(offset);
             const isFront = offset === 0;
-            const isSide = Math.abs(offset) <= 1;
 
             return (
               <ServiceRingCard
@@ -375,43 +388,39 @@ export function RingStage({
                 index={idx}
                 total={total}
                 isActive={isFront}
-                isClickableSide={isDesktop && isSide}
                 reducedMotion={false}
                 onSelectCard={(targetIdx) => stepTo(targetIdx, 'nav')}
-                style={
-                  isDesktop
-                    ? {
-                        transform: conf.transform,
-                        opacity: conf.opacity,
-                        zIndex: conf.zIndex,
-                      }
-                    : {}
-                }
-                className="ring-coverflow-item h-[420px] w-[85%] max-w-[340px] shrink-0 lg:absolute lg:h-[435px] lg:w-[360px]"
+                style={isDesktop ? getCardTransform(offset) : {}}
+                className="ring-coverflow-item h-[448px] w-[85%] max-w-[340px] shrink-0 lg:absolute lg:h-[420px] lg:w-[340px]"
               />
             );
           })}
         </div>
       </div>
 
-      {/* Stage Bottom Controls & Segmented Progress */}
-      <div className="relative z-10 flex flex-col items-center justify-between gap-4 pt-3 sm:flex-row">
-        <div className="order-2 sm:order-1">
-          <RingControls
+      {/* Stage Bottom Bar: Desktop grid [Nav + hint | Progress dots | Prompt + CTA]; Mobile [Dots top | Controls bottom] */}
+      <div className="relative z-10 grid grid-cols-1 items-center gap-4 pt-3 lg:grid-cols-3">
+        <div className="order-2 justify-self-center lg:order-1 lg:justify-self-start">
+          <RingNavControls
             onPrev={() => stepTo(activeIndex - 1, 'nav')}
             onNext={() => stepTo(activeIndex + 1, 'nav')}
-            prompt={stageFooterPrompt}
-            ctaLabel={stageFooterCtaLabel}
-            ctaHref={stageFooterCtaHref}
           />
         </div>
 
-        <div className="order-1 sm:order-2">
+        <div className="order-1 justify-self-center lg:order-2">
           <RingProgress
             items={items}
             pillars={pillars}
             activeIndex={activeIndex}
             onSelect={(idx) => stepTo(idx, 'nav')}
+          />
+        </div>
+
+        <div className="order-3 hidden justify-self-center sm:block lg:justify-self-end">
+          <RingFooterCta
+            prompt={stageFooterPrompt}
+            ctaLabel={stageFooterCtaLabel}
+            ctaHref={stageFooterCtaHref}
           />
         </div>
       </div>

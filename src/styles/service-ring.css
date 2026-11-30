@@ -2,18 +2,19 @@
    Isolated under [data-service-ring] so global tokens, Hero, and other sections are unchanged. */
 
 [data-service-ring] {
+  /* Explicit system monospace stack scoped here since no mono webfont is loaded globally */
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --ring-canvas-top: #07060d;
   --ring-canvas-mid: #0e0b1a;
-  --ring-border: rgb(255 255 255 / 0.14);
-  --ring-border-active: rgb(195 139 255 / 0.58);
+  --ring-border: rgb(255 255 255 / 0.12);
   --ring-text: var(--color-summit-white); /* #fcfcfc */
-  --ring-text-muted: #c8c2dc; /* >= 4.5:1 WCAG AA on #07060d & #0e0b1a */
+  --ring-text-muted: #c8c2dc; /* >= 4.5:1 WCAG AA on #14111e & #0e0b1a */
   --ring-meta: var(--color-inverse-muted); /* #a9a7bb */
   --ring-link: var(--color-inverse-link); /* #c38bff */
   --ring-cyan: #4cd7f6;
   --ring-magenta: #e879f9;
-  --ring-surface-side: rgb(20 17 30 / 0.84);
-  --ring-surface-front: rgb(24 20 38 / 0.78);
+  --ring-card-bg: rgb(20 17 30 / 0.85); /* Ink #14111E at 85% */
+  --ring-card-bg-active: rgb(20 17 30 / 0.88);
   --ring-blur: blur(12px) saturate(125%);
 }
 
@@ -54,14 +55,13 @@
 }
 
 [data-service-ring] .ring-viewport {
-  perspective: 1400px;
+  perspective: 1600px;
 }
 
 [data-service-ring] .ring-track {
   transform-style: preserve-3d;
 }
 
-/* Only front card & stage header pill use backdrop-filter to minimize GPU composite layers */
 [data-service-ring] .ring-pill-glass {
   background-color: rgb(255 255 255 / 0.07);
   border: 1px solid var(--ring-border);
@@ -69,39 +69,60 @@
   -webkit-backdrop-filter: var(--ring-blur);
 }
 
-[data-service-ring] .ring-card {
-  background-color: var(--ring-surface-side);
-  border: 1px solid var(--ring-border);
-  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.14);
+/* Outer 3D slot receives ONLY ring transform, opacity, blur filter, and backface hiding */
+[data-service-ring] .ring-card-slot {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   transition:
     transform 520ms var(--ease-peak-rise),
-    opacity 480ms var(--ease-standard),
-    border-color 300ms var(--ease-standard),
-    box-shadow 350ms var(--ease-standard);
-  will-change: transform, opacity;
+    opacity 460ms var(--ease-standard),
+    filter 460ms var(--ease-standard);
+  will-change: transform, opacity, filter;
 }
 
-[data-service-ring] .ring-card[data-active='true'] {
-  background-color: var(--ring-surface-front);
-  border-color: var(--ring-border-active);
+/* Inner 2D card face clips overflow cleanly without interfering with preserve-3d */
+[data-service-ring] .ring-card-face {
+  position: relative;
+  border-radius: 24px;
+  background-color: var(--ring-card-bg);
+  border: 1px solid var(--ring-border);
+  box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.1);
+  transition:
+    border-color 300ms var(--ease-standard),
+    box-shadow 350ms var(--ease-standard),
+    background-color 300ms var(--ease-standard);
+}
+
+[data-service-ring] .ring-card-face[data-active='true'] {
+  background-color: var(--ring-card-bg-active);
+  border-color: rgb(195 139 255 / 0.45);
   backdrop-filter: var(--ring-blur);
   -webkit-backdrop-filter: var(--ring-blur);
   box-shadow:
-    0 18px 46px -12px rgb(91 16 224 / 0.45),
-    inset 0 1px 0 0 rgb(255 255 255 / 0.3);
+    0 0 42px -4px rgb(123 43 249 / 0.55),
+    0 22px 52px -14px rgb(91 16 224 / 0.58),
+    inset 0 1px 0 0 rgb(255 255 255 / 0.24);
 }
 
-[data-service-ring] .ring-card[data-launching='true'] {
-  transform: translate3d(0, 0, 48px) scale(1.04) !important;
-}
-
-/* Fine-pointer cursor sheen strictly on the active front card */
-[data-service-ring] .ring-card-sheen {
-  background: radial-gradient(
-    circle 260px at var(--sheen-x, 50%) var(--sheen-y, 20%),
-    rgb(255 255 255 / 0.14),
-    transparent 65%
+[data-service-ring] .ring-card-face[data-active='true']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgb(195 139 255 / 0.92) 0%,
+    rgb(123 43 249 / 0.65) 55%,
+    rgb(76 215 246 / 0.55) 100%
   );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
 }
 
 /* Mobile / tablet CSS scroll-snap coverflow track (zero pinning) */
@@ -126,14 +147,16 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-service-ring] .ring-card,
+  [data-service-ring] .ring-card-slot,
+  [data-service-ring] .ring-card-face,
   [data-service-ring] .ring-aurora-orb {
     transition: none !important;
     animation: none !important;
   }
 }
 
-html[data-motion-tier='0'] [data-service-ring] .ring-card,
+html[data-motion-tier='0'] [data-service-ring] .ring-card-slot,
+html[data-motion-tier='0'] [data-service-ring] .ring-card-face,
 html[data-motion-tier='0'] [data-service-ring] .ring-aurora-orb {
   transition: none !important;
   animation: none !important;
