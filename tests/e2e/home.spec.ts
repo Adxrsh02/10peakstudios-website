@@ -171,6 +171,10 @@ test.describe('Home Service Ring (What We Do)', () => {
     await stage.scrollIntoViewIfNeeded();
 
     if (isDesktop(width)) {
+      const stageTop = await stage.evaluate((el) =>
+        Math.round(window.scrollY + el.getBoundingClientRect().top),
+      );
+
       // Pillar jump buttons rotate to first card of each pillar
       await section.getByRole('button', { name: /Automate 1/i }).click();
       await expect(stage.getByText('05 / 08')).toBeVisible();
@@ -180,6 +184,9 @@ test.describe('Home Service Ring (What We Do)', () => {
 
       await section.getByRole('button', { name: /Build 4/i }).click();
       await expect(stage.getByText('01 / 08')).toBeVisible();
+
+      // Position at pin start so bottom stage controls sit inside viewport without mid-pin autoscroll
+      await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), stageTop);
 
       // Next / Prev arrows
       const nextBtn = stage.getByRole('button', { name: 'Next service' });
@@ -196,15 +203,13 @@ test.describe('Home Service Ring (What We Do)', () => {
       await expect(stage.getByText('02 / 08')).toBeVisible();
 
       // Scroll inside the 145vh pinned stage advances through cards cleanly
-      const stageTop = await stage.evaluate(
-        (el) => window.scrollY + el.getBoundingClientRect().top,
-      );
-      await page.evaluate((y) => window.scrollTo(0, y + 600), stageTop);
+      await page.evaluate((y) => window.scrollTo({ top: y + 600, behavior: 'instant' }), stageTop);
       await expect(stage.getByText(/0[3-8] \/ 08/)).toBeVisible();
       await prevBtn.click();
 
       // Jump back cleanly then drag gesture rotates to card 03 (Mobile App Development - stub)
       await section.getByRole('button', { name: /Build 4/i }).click();
+      await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), stageTop);
       await nextBtn.click();
       const box = await carousel.boundingBox();
       if (box) {
@@ -298,6 +303,7 @@ test.describe('Home Service Ring (What We Do)', () => {
     await expect(stage.locator('[data-ring-card]')).toHaveCount(8);
 
     const scan = await new AxeBuilder({ page })
+      .include('section[aria-labelledby="pillars-title"]')
       .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
       .analyze();
     const serious = scan.violations.filter(

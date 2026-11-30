@@ -91,7 +91,6 @@ export function RingStage({
   const stageRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const dragStartRef = useRef<number | null>(null);
-  const manualNavUntilRef = useRef(0);
   const [paused, setPaused] = useState(false);
   const isDesktop = useSyncExternalStore(subscribeDesktop, getDesktopSnapshot, () => true);
 
@@ -166,10 +165,10 @@ export function RingStage({
           start: 'top top',
           end: () => `+=${Math.round(window.innerHeight * 1.45)}`,
           pin: true,
-          scrub: 0.8,
+          scrub: true,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
-            if (!self.isActive || performance.now() < manualNavUntilRef.current) return;
+            if (!self.isActive) return;
             const bucket = Math.min(
               total - 1,
               Math.max(0, Math.round(self.progress * (total - 1))),
@@ -191,7 +190,6 @@ export function RingStage({
   const stepTo = useCallback(
     (target: number, source: 'scroll' | 'nav' | 'pillar' = 'nav') => {
       const wrapped = ((target % total) + total) % total;
-      manualNavUntilRef.current = performance.now() + 700;
       onIndexChange(wrapped, source);
       if (!isDesktop) {
         scrollMobileTo(wrapped);
