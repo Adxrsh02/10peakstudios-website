@@ -1,16 +1,8 @@
-import { expect, test } from '@playwright/test';
-import { quietVisit } from './helpers';
-
-const SERVICE_SLUGS = [
-  'website-development',
-  'web-app-development',
-  'mobile-app-development',
-  'custom-software',
-  'ai-automation',
-  'digital-marketing',
-  'branding-design',
-  'video-ugc-ads',
-];
+import AxeBuilder from '@axe-core/playwright';
+import { devices, expect, test } from '@playwright/test';
+import { routes } from '../../src/content/navigation';
+import { servicePath, services } from '../../src/content/services';
+import { isDesktop, quietVisit, waitForMotion } from './helpers';
 
 test.describe('Home page (PRD 8.1)', () => {
   test('renders all sections in PRD order @smoke', async ({ page }) => {
@@ -50,10 +42,21 @@ test.describe('Home page (PRD 8.1)', () => {
     expect(await lead.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
   });
 
-  test('PRD-HOME-04: every service is one click away', async ({ page }) => {
+  test('PRD-HOME-04: What We Do derives live and stub links without linking to placeholders', async ({
+    page,
+  }) => {
     await quietVisit(page);
-    for (const slug of SERVICE_SLUGS) {
-      await expect(page.locator(`main a[href="/services/${slug}"]`).first()).toBeAttached();
+    const livePaths = new Set(routes.filter((r) => r.status === 'live').map((r) => r.path));
+    const whatWeDo = page.locator('section[aria-labelledby="pillars-title"]');
+
+    for (const service of services) {
+      const slugPath = servicePath(service.slug);
+      if (livePaths.has(slugPath)) {
+        await expect(whatWeDo.locator(`a[href="${slugPath}"]`)).toBeAttached();
+      } else {
+        await expect(whatWeDo.locator(`a[href="/contact?service=${service.slug}"]`)).toBeAttached();
+        await expect(whatWeDo.locator(`a[href="${slugPath}"]`)).toHaveCount(0);
+      }
     }
   });
 
@@ -138,5 +141,168 @@ test.describe('Viewport checks', () => {
     ]);
     expect(sw).toBeLessThanOrEqual(cw);
     await page.close();
+  });
+});
+
+test.describe('Home Service Ring (What We Do)', () => {
+  test('renders server-side links, computed pillar counts, and hero scene remains intact', async ({
+    page,
+  }) => {
+    await quietVisit(page);
+    await waitForMotion(page);
+
+    const section = page.locator('section[aria-labelledby="pillars-title"]');
+    await expect(section.getByRole('button', { name: /Build 4/i })).toBeVisible();
+    await expect(section.getByRole('button', { name: /Automate 1/i })).toBeVisible();
+    await expect(section.getByRole('button', { name: /Grow 3/i })).toBeVisible();
+
+    await expect(page.locator('section[aria-labelledby="hero-title"] h1')).toBeVisible();
+  });
+
+  test('supports pillar jumps, arrows, keyboard, drag, scroll, and preselected stub links', async ({
+    page,
+  }) => {
+    await quietVisit(page);
+    await waitForMotion(page);
+
+    const width = page.viewportSize()?.width ?? 1440;
+    const section = page.locator('section[aria-labelledby="pillars-title"]');
+    const stage = page.locator('#service-ring-stage');
+    await stage.scrollIntoViewIfNeeded();
+
+    if (isDesktop(width)) {
+      // Pillar jump buttons rotate to first card of each pillar
+      await section.getByRole('button', { name: /Automate 1/i }).click();
+      await expect(stage.getByText('05 / 08')).toBeVisible();
+
+      await section.getByRole('button', { name: /Grow 3/i }).click();
+      await expect(stage.getByText('06 / 08')).toBeVisible();
+
+      await section.getByRole('button', { name: /Build 4/i }).click();
+      await expect(stage.getByText('01 / 08')).toBeVisible();
+
+      // Next / Prev arrows
+      const nextBtn = stage.getByRole('button', { name: 'Next service' });
+      const prevBtn = stage.getByRole('button', { name: 'Previous service' });
+      await nextBtn.click();
+      await expect(stage.getByText('02 / 08')).toBeVisible();
+      await prevBtn.click();
+      await expect(stage.getByText('01 / 08')).toBeVisible();
+
+      // Keyboard ArrowRight / ArrowLeft on carousel region
+      const carousel = stage.getByRole('region', { name: '10PeakStudio services' });
+      await carousel.focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(stage.getByText('02 / 08')).toBeVisible();
+
+      // Scroll inside the 145vh pinned stage advances through cards cleanly
+      const stageTop = await stage.evaluate(
+        (el) => window.scrollY + el.getBoundingClientRect().top,
+      );
+      await page.evaluate((y) => window.scrollTo(0, y + 600), stageTop);
+      await expect(stage.getByText(/0[3-8] \/ 08/)).toBeVisible();
+      await prevBtn.click();
+
+      // Jump back cleanly then drag gesture rotates to card 03 (Mobile App Development - stub)
+      await section.getByRole('button', { name: /Build 4/i }).click();
+      await nextBtn.click();
+      const box = await carousel.boundingBox();
+      if (box) {
+        const y = box.y + box.height / 2;
+        await page.mouse.move(box.x + box.width * 0.7, y);
+        await page.mouse.down();
+        await page.mouse.move(box.x + box.width * 0.3, y, { steps: 5 });
+        await page.mouse.up();
+      }
+      await expect(stage.getByText('03 / 08')).toBeVisible();
+
+      // Clicking front stub card navigates to /contact?service=mobile-app-development with service preselected
+      const askLink = stage.locator('[data-ring-card="mobile-app-development"] a').first();
+      await askLink.click();
+      await expect(page).toHaveURL(/\/contact\?service=mobile-app-development/);
+      await expect(page.getByText('Mobile App Development').first()).toBeVisible();
+    } else {
+      // Mobile Pixel coverflow: sticky pillar tabs jump & scroll horizontally without pinning
+      await stage.getByRole('button', { name: /Grow \(3\)/i }).click();
+      await expect(stage.getByText('06 / 08')).toBeVisible();
+
+      // Live card opens its dedicated page
+      await stage.getByRole('button', { name: /Build \(4\)/i }).click();
+      await expect(stage.getByText('01 / 08')).toBeVisible();
+      await stage.locator('[data-ring-card="website-development"] a').click();
+      await expect(page).toHaveURL(/\/services\/website-development/);
+    }
+  });
+
+  test('renders mobile swipe coverflow cleanly on iPhone WebKit profile', async ({
+    playwright,
+    viewport,
+    baseURL,
+  }) => {
+    test.skip(isDesktop(viewport?.width ?? 1440), 'Run mobile WebKit check once on mobile project');
+    const browser = await playwright.webkit.launch();
+    const context = await browser.newContext({ ...devices['iPhone 14'] });
+    const page = await context.newPage();
+
+    // Local wrangler dev serves HTTP with upgrade-insecure-requests; strip that single header
+    // in test context so WebKit loads local CSS/JS chunks without SSL errors on http://localhost.
+    await page.route('**/*', async (route) => {
+      const response = await route.fetch();
+      const headers = { ...response.headers() };
+      if (headers['content-security-policy']) {
+        headers['content-security-policy'] = headers['content-security-policy'].replace(
+          /upgrade-insecure-requests;?/gi,
+          '',
+        );
+      }
+      await route.fulfill({ response, headers });
+    });
+
+    await page.addInitScript(() => {
+      sessionStorage.setItem('tps.loader.seen', '1');
+    });
+    await page.goto(baseURL ?? 'http://localhost:8791/');
+    await waitForMotion(page);
+
+    const coverflow = page.locator('#service-ring-stage .ring-coverflow');
+    await coverflow.scrollIntoViewIfNeeded();
+    await expect(coverflow).toBeVisible();
+
+    const metrics = await coverflow.evaluate((el) => {
+      el.scrollLeft = 400;
+      return { sw: el.scrollWidth, cw: el.clientWidth };
+    });
+    expect(metrics.sw).toBeGreaterThan(metrics.cw);
+
+    const [docSw, docCw] = await page.evaluate(() => [
+      document.documentElement.scrollWidth,
+      document.documentElement.clientWidth,
+    ]);
+    expect(docSw).toBeLessThanOrEqual(docCw);
+
+    await browser.close();
+  });
+
+  test('renders static grouped grid under reduced motion and passes WCAG 2.2 AA axe scan', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await quietVisit(page);
+    await waitForMotion(page);
+
+    const stage = page.locator('#service-ring-stage');
+    await stage.scrollIntoViewIfNeeded();
+    await expect(stage.getByRole('heading', { name: 'Build (4)' })).toBeVisible();
+    await expect(stage.getByRole('heading', { name: 'Automate (1)' })).toBeVisible();
+    await expect(stage.getByRole('heading', { name: 'Grow (3)' })).toBeVisible();
+    await expect(stage.locator('[data-ring-card]')).toHaveCount(8);
+
+    const scan = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+      .analyze();
+    const serious = scan.violations.filter(
+      (v) => v.impact === 'serious' || v.impact === 'critical',
+    );
+    expect(serious, JSON.stringify(serious, null, 2)).toEqual([]);
   });
 });

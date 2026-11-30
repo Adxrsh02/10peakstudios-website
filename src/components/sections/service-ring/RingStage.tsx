@@ -1,10 +1,10 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useMotionEffect } from '@/components/motion/MotionProvider';
 import { track } from '@/lib/analytics';
 import { cn } from '@/lib/cn';
-import { MobileCoverflow } from './MobileCoverflow';
+import { MobileCoverflowTabs, useMobileCoverflow } from './MobileCoverflow';
 import { RingControls } from './RingControls';
 import { RingProgress } from './RingProgress';
 import { ServiceRingCard } from './ServiceRingCard';
@@ -20,6 +20,17 @@ type RingStageProps = {
   stageFooterCtaHref: string;
   onIndexChange: (index: number, source: 'scroll' | 'nav' | 'pillar') => void;
 };
+
+function subscribeDesktop(callback: () => void) {
+  const mq = window.matchMedia('(min-width: 1024px)');
+  mq.addEventListener('change', callback);
+  return () => mq.removeEventListener('change', callback);
+}
+
+function getDesktopSnapshot() {
+  if (typeof window === 'undefined') return true;
+  return window.matchMedia('(min-width: 1024px)').matches;
+}
 
 function getCardTransform(offset: number) {
   switch (offset) {
@@ -78,15 +89,25 @@ export function RingStage({
   onIndexChange,
 }: RingStageProps) {
   const stageRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const dragStartRef = useRef<number | null>(null);
   const manualNavUntilRef = useRef(0);
   const [paused, setPaused] = useState(false);
+  const isDesktop = useSyncExternalStore(subscribeDesktop, getDesktopSnapshot, () => true);
 
   const activeItem = items[activeIndex] ?? items[0];
   const activePillarMeta = pillars.find((p) => p.id === activeItem?.pillar) ?? pillars[0];
 
   const total = items.length;
   const formattedIndex = `0${activeIndex + 1} / 0${total}`;
+
+  const scrollMobileTo = useMobileCoverflow({
+    scrollerRef: trackRef,
+    enabled: !isDesktop && !reducedMotion,
+    activeIndex,
+    reducedMotion,
+    onScrollSelect: useCallback((idx: number) => onIndexChange(idx, 'scroll'), [onIndexChange]),
+  });
 
   // Pause decorative aurora glow animations when offscreen or tab is hidden
   useEffect(() => {
@@ -172,8 +193,11 @@ export function RingStage({
       const wrapped = ((target % total) + total) % total;
       manualNavUntilRef.current = performance.now() + 700;
       onIndexChange(wrapped, source);
+      if (!isDesktop) {
+        scrollMobileTo(wrapped);
+      }
     },
-    [onIndexChange, total],
+    [isDesktop, onIndexChange, scrollMobileTo, total],
   );
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -187,12 +211,13 @@ export function RingStage({
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDesktop) return;
     if (e.target instanceof Element && e.target.closest('a, button')) return;
     dragStartRef.current = e.clientX;
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (dragStartRef.current === null) return;
+    if (!isDesktop || dragStartRef.current === null) return;
     const dx = e.clientX - dragStartRef.current;
     dragStartRef.current = null;
     if (Math.abs(dx) > 40) {
@@ -311,7 +336,17 @@ export function RingStage({
           : ''}
       </div>
 
-      {/* Desktop 3D CSS Ring Carousel (>= 1024px) */}
+      {/* Mobile / tablet sticky pillar tabs (< 1024px) */}
+      <MobileCoverflowTabs
+        pillars={pillars}
+        activePillar={activePillarMeta?.id ?? 'build'}
+        onSelectPillar={(startIndex, pillarId) => {
+          track('home_pillar_jump', { pillar: pillarId });
+          stepTo(startIndex, 'pillar');
+        }}
+      />
+
+      {/* Single 8-card semantic DOM list shared cleanly by Desktop CSS 3D Ring & Mobile Coverflow */}
       <div
         role="region"
         aria-roledescription="carousel"
@@ -323,9 +358,12 @@ export function RingStage({
         onPointerCancel={() => {
           dragStartRef.current = null;
         }}
-        className="ring-viewport relative my-5 hidden min-h-[460px] w-full items-center justify-center overflow-hidden outline-none lg:flex"
+        className="ring-viewport relative my-3 w-full outline-none lg:my-5 lg:flex lg:min-h-[460px] lg:items-center lg:justify-center lg:overflow-hidden"
       >
-        <div className="ring-track relative flex h-[450px] w-full items-center justify-center">
+        <div
+          ref={trackRef}
+          className="ring-coverflow ring-track relative flex w-full items-stretch gap-3.5 overflow-x-auto px-[7.5vw] py-2 lg:h-[450px] lg:items-center lg:justify-center lg:overflow-visible lg:px-0 lg:py-0"
+        >
           {items.map((item, idx) => {
             const offset = wrapOffset(idx, activeIndex, total);
             const conf = getCardTransform(offset);
@@ -339,36 +377,24 @@ export function RingStage({
                 index={idx}
                 total={total}
                 isActive={isFront}
-                isClickableSide={isSide}
+                isClickableSide={isDesktop && isSide}
                 reducedMotion={false}
                 onSelectCard={(targetIdx) => stepTo(targetIdx, 'nav')}
-                style={{
-                  transform: conf.transform,
-                  opacity: conf.opacity,
-                  zIndex: conf.zIndex,
-                }}
-                className="absolute h-[435px] w-[360px]"
+                style={
+                  isDesktop
+                    ? {
+                        transform: conf.transform,
+                        opacity: conf.opacity,
+                        zIndex: conf.zIndex,
+                      }
+                    : {}
+                }
+                className="ring-coverflow-item h-[420px] w-[85%] max-w-[340px] shrink-0 lg:absolute lg:h-[435px] lg:w-[360px]"
               />
             );
           })}
         </div>
       </div>
-
-      {/* Mobile & Tablet Coverflow (< 1024px) */}
-      <MobileCoverflow
-        items={items}
-        pillars={pillars}
-        activeIndex={activeIndex}
-        activePillar={activePillarMeta?.id ?? 'build'}
-        reducedMotion={false}
-        onActiveChange={(idx, src) => {
-          if (src === 'pillar' && pillars[items[idx]?.pillarIndex ?? 0]) {
-            const p = items[idx]?.pillar;
-            if (p) track('home_pillar_jump', { pillar: p });
-          }
-          onIndexChange(idx, src);
-        }}
-      />
 
       {/* Stage Bottom Controls & Segmented Progress */}
       <div className="relative z-10 flex flex-col items-center justify-between gap-4 pt-3 sm:flex-row">
