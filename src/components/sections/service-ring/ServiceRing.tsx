@@ -44,6 +44,7 @@ export function ServiceRing({
       href: isLive ? path : `${contactPath}?service=${service.slug}`,
       ctaLabel: isLive ? 'Explore' : 'Ask about this',
       pillarIndex: pillarIndexMap.get(service.pillar) ?? 0,
+      cardImage: service.cardImage,
     };
   });
 

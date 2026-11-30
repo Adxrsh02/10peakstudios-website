@@ -10,6 +10,12 @@ export type RingServiceItem = {
   href: string;
   ctaLabel: 'Explore' | 'Ask about this';
   pillarIndex: number;
+  cardImage?:
+    | {
+        url: string;
+        alt: string;
+      }
+    | undefined;
 };
 
 export type RingPillarMeta = {

@@ -48,6 +48,10 @@ export const services: Service[] = [
     ringDescription:
       'Premium business, corporate and e-commerce websites that load fast and bring enquiries.',
     ringChips: ['Custom design', 'Mobile-first', 'SEO-ready'],
+    cardImage: {
+      url: 'https://res.cloudinary.com/lta722n4/image/upload/v1796057553/Gemini_Generated_Image_to9jxito9jxito9j.png',
+      alt: 'Laptop and smartphone displaying a modern business website layout',
+    },
     offerings: [
       'Premium business websites',
       'Corporate websites',
@@ -63,6 +67,10 @@ export const services: Service[] = [
     oneLine: 'SaaS platforms, CRMs, admin dashboards and portals.',
     ringDescription: 'SaaS platforms, CRMs, dashboards and portals built around how you work.',
     ringChips: ['SaaS & CRM', 'Scalable Data', 'API Core'],
+    cardImage: {
+      url: 'https://res.cloudinary.com/lta722n4/image/upload/v1796057553/Gemini_Generated_Image_aday59aday59aday.png',
+      alt: 'Interactive analytics dashboard and web application interface on a desktop monitor',
+    },
     offerings: ['SaaS platforms', 'CRM systems', 'Admin dashboards', 'Portals', 'Custom apps'],
     icon: 'layout-dashboard',
   },
@@ -74,6 +82,10 @@ export const services: Service[] = [
     ringDescription:
       'Android, iOS and cross-platform mobile experiences your customers keep using.',
     ringChips: ['iOS & Android', 'Cross-Platform', 'Offline Sync'],
+    cardImage: {
+      url: 'https://res.cloudinary.com/lta722n4/image/upload/v1796057552/Gemini_Generated_Image_vx44cbvx44cbvx44.png',
+      alt: 'Mobile application screens arranged across sleek smartphone frames',
+    },
     offerings: ['Android', 'iOS', 'Cross-platform'],
     icon: 'smartphone',
   },
@@ -85,6 +97,10 @@ export const services: Service[] = [
     ringDescription:
       'Tailored business systems, internal tool suites, and high-load backend integrations.',
     ringChips: ['Internal Ops', 'Integrations', 'Database'],
+    cardImage: {
+      url: 'https://res.cloudinary.com/lta722n4/image/upload/v1796057663/Gemini_Generated_Image_vtx8zevtx8zevtx8.png',
+      alt: 'Connected software architecture nodes and system integration pipeline diagram',
+    },
     offerings: ['Business management systems', 'Integrations', 'Tailored software'],
     icon: 'boxes',
   },
@@ -96,6 +112,10 @@ export const services: Service[] = [
     ringDescription:
       'Workflow integrations, custom AI assistants, and back-office automation that save manual effort.',
     ringChips: ['AI Assistants', 'Workflow Sync', 'Automation'],
+    cardImage: {
+      url: 'https://res.cloudinary.com/lta722n4/image/upload/v1796058134/Gemini_Generated_Image_jdcy0jdcy0jdcy0j.png',
+      alt: 'Automated assistant workflow connecting tasks and data pipelines',
+    },
     offerings: ['AI chatbots', 'Intelligent assistants', 'AI integrations', 'Workflow automation'],
     icon: 'bot',
   },
@@ -107,6 +127,10 @@ export const services: Service[] = [
     ringDescription:
       'Paid acquisition channels, technical SEO, AEO, GEO, and conversion-focused growth programs.',
     ringChips: ['Paid Social', 'Search Ads', 'SEO & GEO'],
+    cardImage: {
+      url: 'https://res.cloudinary.com/lta722n4/image/upload/v1796058308/Gemini_Generated_Image_94vjec94vjec94vj.png',
+      alt: 'Search visibility, growth charts, and campaign performance metrics display',
+    },
     offerings: [
       'SEO, GEO and AEO',
       'Social media marketing',
@@ -125,6 +149,10 @@ export const services: Service[] = [
     ringDescription:
       'Visual identities, cohesive design systems, and brand collateral built for clarity.',
     ringChips: ['Identity', 'Typography', 'Design System'],
+    cardImage: {
+      url: 'https://res.cloudinary.com/lta722n4/image/upload/v1796057651/Gemini_Generated_Image_wh7p9twh7p9twh7p.png',
+      alt: 'Brand identity colour palette, typography specimens, and visual layout grid',
+    },
     offerings: ['Logo design', 'Brand identity', 'Graphics', 'Visual communication'],
     icon: 'palette',
   },
@@ -136,6 +164,10 @@ export const services: Service[] = [
     ringDescription:
       'Promo reels and creator-style ads built for Reels, Shorts and paid performance feeds.',
     ringChips: ['Paid UGC', 'Reels / Shorts', 'Script-to-Cut'],
+    cardImage: {
+      url: 'https://res.cloudinary.com/lta722n4/image/upload/v1796057641/Gemini_Generated_Image_pwu8r6pwu8r6pwu8.png',
+      alt: 'Short-form vertical video reel player and campaign timeline frame',
+    },
     offerings: ['Promotional videos', 'AI-generated ads', 'Creator-style ad campaigns'],
     icon: 'clapperboard',
   },

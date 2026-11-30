@@ -37,6 +37,11 @@ export type Service = {
   ringDescription?: string;
   /** Three compact capability tags for the Home Service Ring cards. */
   ringChips?: readonly [string, string, string];
+  /** Optional Cloudinary illustration for the Home Service Ring card visual panel. */
+  cardImage?: {
+    url: string;
+    alt: string;
+  };
   /** Verbatim scope from Company_info.md (PRD 5.2). */
   offerings: string[];
   icon: IconKey;

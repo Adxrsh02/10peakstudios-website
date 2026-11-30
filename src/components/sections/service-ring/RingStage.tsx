@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useMotionEffect } from '@/components/motion/MotionProvider';
 import { track } from '@/lib/analytics';
+import cloudinaryLoader from '@/lib/cloudinary-loader';
 import { cn } from '@/lib/cn';
 import { MobileCoverflowTabs, useMobileCoverflow } from './MobileCoverflow';
 import { RingFooterCta, RingNavControls } from './RingControls';
@@ -107,7 +108,9 @@ export function RingStage({
   const stageRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const dragStartRef = useRef<number | null>(null);
+  const preloadedUrlsRef = useRef<Set<string>>(new Set());
   const [paused, setPaused] = useState(false);
+  const [nearViewport, setNearViewport] = useState(false);
   const isDesktop = useSyncExternalStore(subscribeDesktop, getDesktopSnapshot, () => true);
 
   const activeItem = items[activeIndex] ?? items[0];
@@ -153,6 +156,37 @@ export function RingStage({
       document.removeEventListener('visibilitychange', onVis);
     };
   }, []);
+
+  // Preload only the front card image once the ring approaches the viewport
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || nearViewport) return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setNearViewport(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '250px 0px', threshold: 0 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [nearViewport]);
+
+  useEffect(() => {
+    if (!nearViewport) return;
+    const url = activeItem?.cardImage?.url;
+    if (!url || preloadedUrlsRef.current.has(url)) return;
+
+    preloadedUrlsRef.current.add(url);
+    const img = new window.Image();
+    img.sizes = '(min-width: 1024px) 400px, 85vw';
+    img.srcset = [384, 640, 750, 828]
+      .map((width) => `${cloudinaryLoader({ src: url, width })} ${width}w`)
+      .join(', ');
+  }, [nearViewport, activeItem]);
 
   // Desktop (>= 1024px) Tier 2 ScrollTrigger pin (145vh budget per PRD/Rules & Plan Q3)
   useMotionEffect(stageRef, ({ gsap, ScrollTrigger }, tier, root) => {
@@ -391,7 +425,7 @@ export function RingStage({
                 reducedMotion={false}
                 onSelectCard={(targetIdx) => stepTo(targetIdx, 'nav')}
                 style={isDesktop ? getCardTransform(offset) : {}}
-                className="ring-coverflow-item h-[448px] w-[85%] max-w-[340px] shrink-0 lg:absolute lg:h-[420px] lg:w-[340px]"
+                className="ring-coverflow-item h-[464px] w-[85%] max-w-[340px] shrink-0 lg:absolute lg:h-[420px] lg:w-[340px]"
               />
             );
           })}

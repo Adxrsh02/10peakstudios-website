@@ -1,6 +1,8 @@
 'use client';
 
 import type React from 'react';
+import { useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
@@ -31,7 +33,9 @@ export function ServiceRingCard({
   className,
 }: ServiceRingCardProps) {
   const router = useRouter();
+  const [imageFailed, setImageFailed] = useState(false);
   const nodeLabel = `NODE.0${index + 1}`;
+  const showCardImage = Boolean(item.cardImage && !imageFailed);
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     // Allow Ctrl/Cmd/Shift/Alt/middle-click to open natively in a new tab
@@ -82,7 +86,26 @@ export function ServiceRingCard({
         data-active={isActive ? 'true' : undefined}
         className="ring-card-face flex h-full w-full flex-col overflow-hidden rounded-[24px] p-5 lg:p-6"
       >
-        <ServiceRingVisual slug={item.slug} active={isActive} />
+        {showCardImage && item.cardImage ? (
+          <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-(--ring-canvas-mid)">
+            <Image
+              src={item.cardImage.url}
+              alt={item.cardImage.alt}
+              fill
+              loading="lazy"
+              priority={false}
+              sizes="(min-width: 1024px) 400px, 85vw"
+              className="object-cover"
+              onError={() => setImageFailed(true)}
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-(--ring-canvas-top)/80 via-(--ring-canvas-mid)/25 to-transparent"
+            />
+          </div>
+        ) : (
+          <ServiceRingVisual slug={item.slug} active={isActive} />
+        )}
 
         <div className="mt-3 flex shrink-0 items-center justify-between gap-2 lg:mt-3.5">
           <span
@@ -120,7 +143,7 @@ export function ServiceRingCard({
           {item.description}
         </p>
 
-        <div className="mt-auto pt-2.5">
+        <div className="mt-auto pt-2">
           <div className="flex flex-wrap gap-1.5">
             {item.chips.map((chip) => (
               <span
